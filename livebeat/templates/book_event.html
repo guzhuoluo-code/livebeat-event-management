@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from 'bootstrap5/form.html' import render_field %}
+
+{% block content %}
+    <section class="page-head">
+        <div class="container">
+            <h1>Book Tickets</h1>
+            <p>Complete your booking for {{ event.title }}</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="panel-card p-6">
+                        {% if event.image_url %}
+                            <img src="{{ url_for('static', filename=event.image_url.replace('static/', '')) }}" class="detail-img mb-4" alt="{{ event.title }}" loading="lazy">
+                        {% endif %}
+                        <h3>{{ event.title }}</h3>
+                        <p class="text-muted">{{ event.artist }}</p>
+                        <ul class="info-list mt-3">
+                            <li><strong>Date:</strong> {{ event.date.strftime('%d %b %Y') }}</li>
+                            <li><strong>Time:</strong> {{ event.time.strftime('%H:%M') }}</li>
+                            <li><strong>Venue:</strong> {{ event.venue }}</li>
+                            <li><strong>Price:</strong> ${{ event.price }} per ticket</li>
+                            <li><strong>Available:</strong> {{ event.remaining_tickets }} tickets</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="panel-card p-6">
+                        <form method="POST" action="">
+                            {{ form.hidden_tag() }}
+                            <div class="mb-3">
+                                {{ form.quantity.label(class="form-label") }}
+                                {{ form.quantity(class="form-control form-control-lg") }}
+                                <small class="text-muted">Maximum: {{ event.remaining_tickets }} tickets</small>
+                            </div>
+                            <div class="mt-4">
+                                <h4>Total: ${{ form.quantity.data * event.price if form.quantity.data else event.price }}</h4>
+                            </div>
+                            {{ render_field(form.submit, class='btn-live w-100') }}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

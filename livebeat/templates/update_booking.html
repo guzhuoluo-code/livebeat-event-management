@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from 'bootstrap5/form.html' import render_field %}
+
+{% block content %}
+    <section class="page-head">
+        <div class="container">
+            <h1>Update Booking</h1>
+            <p>Modify your ticket reservation for {{ event.title }}</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="panel-card p-6">
+                        {% if event.image_url %}
+                            <img src="{{ url_for('static', filename=event.image_url.replace('static/', '')) }}" class="detail-img mb-4" alt="{{ event.title }}" loading="lazy">
+                        {% endif %}
+                        <h3>{{ event.title }}</h3>
+                        <p class="text-muted">{{ event.artist }}</p>
+                        
+                        <div class="mt-4 p-4 bg-light rounded">
+                            <h5>Booking Details</h5>
+                            <p><strong>Order ID:</strong> LB-2026-{{ booking.id }}</p>
+                            <p><strong>Current Quantity:</strong> {{ booking.quantity }} tickets</p>
+                            <p><strong>Event Date:</strong> {{ event.date.strftime('%d %b %Y') }} at {{ event.time.strftime('%H:%M') }}</p>
+                            <p><strong>Venue:</strong> {{ event.venue }}</p>
+                            <p><strong>Available Tickets:</strong> {{ event.remaining_tickets }} / {{ event.total_tickets }}</p>
+                            <p><strong>Max you can book:</strong> {{ max_tickets }} tickets</p>
+                        </div>
+                        
+                        <form method="POST" action="" class="mt-6">
+                            {{ form.hidden_tag() }}
+                            <div class="mb-4">
+                                {{ form.quantity.label(class='form-label') }}
+                                <div class="form-text mb-2">Current: {{ booking.quantity }} tickets, Max: {{ max_tickets }} tickets</div>
+                                {{ form.quantity(class='form-control-lg', min=1, max=max_tickets) }}
+                            </div>
+                            {{ render_field(form.submit, class='btn-live w-100') }}
+                        </form>
+                        
+                        <a href="{{ url_for('bookings.booking_history') }}" class="btn btn-ghost w-100 mt-3">Cancel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

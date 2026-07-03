@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="page-head">
+        <div class="container">
+            <h1>{{ event.title }}</h1>
+            <p>{{ event.artist }} &middot; {{ event.genre }} &middot; {{ event.venue }} &middot; {{ event.date.strftime('%A %d %B %Y') }}</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    {% if event.image_url %}
+                        <img src="{{ url_for('static', filename=event.image_url.replace('static/', '')) }}" class="detail-img mb-4" alt="{{ event.title }}" loading="lazy">
+                    {% endif %}
+                    
+                    <h2>About this performance</h2>
+                    <p class="mt-3">{{ event.description }}</p>
+                    
+                    <h3 class="mt-6">Event Details</h3>
+                    <ul class="info-list mt-3">
+                        <li><strong>Date:</strong> {{ event.date.strftime('%d %b %Y') }}</li>
+                        <li><strong>Time:</strong> {{ event.time.strftime('%H:%M') }}</li>
+                        <li><strong>Venue:</strong> {{ event.venue }}</li>
+                        <li><strong>Price:</strong> ${{ event.price }}</li>
+                        <li><strong>Tickets left:</strong> {{ event.remaining_tickets }} / {{ event.total_tickets }}</li>
+                    </ul>
+
+                    <div class="mt-6">
+                        {% if current_user.is_authenticated %}
+                            {% if event.status == 'Open' %}
+                                <a href="{{ url_for('bookings.book_event', event_id=event.id) }}" class="btn btn-live">Book Tickets</a>
+                            {% elif event.status == 'Sold Out' %}
+                                <span class="badge badge-status status-sold">Sold Out</span>
+                            {% elif event.status == 'Cancelled' %}
+                                <span class="badge badge-status status-cancelled">Cancelled</span>
+                            {% else %}
+                                <span class="badge badge-status status-inactive">Inactive</span>
+                            {% endif %}
+                            {% if event.user_id == current_user.id %}
+                                <a href="{{ url_for('events.update_event', event_id=event.id) }}" class="btn btn-ghost ms-3">Update</a>
+                                {% if event.status != 'Cancelled' %}
+                                    <form action="{{ url_for('events.cancel_event', event_id=event.id) }}" method="POST" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input class="btn btn-danger ms-3" type="submit" value="Cancel">
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                            <a href="{{ url_for('comments.add_comment', event_id=event.id) }}" class="btn btn-ghost ms-3">Add Comment</a>
+                        {% else %}
+                            <p>Please <a href="{{ url_for('auth.login') }}">login</a> to book tickets or add comments.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    {% if current_user.is_authenticated %}
+                        {% set user_bookings = event.bookings | selectattr('user_id', 'equalto', current_user.id) | list %}
+                        {% if user_bookings %}
+                            <div class="panel-card p-4 mb-4">
+                                <h3>My Bookings</h3>
+                                <div class="mt-3">
+                                    {% for booking in user_bookings %}
+                                        <div class="border-bottom pb-3 mb-3">
+                                            <p><strong>Order ID:</strong> LB-2026-{{ booking.id }}</p>
+                                            <p><strong>Quantity:</strong> {{ booking.quantity }} tickets</p>
+                                            <p><strong>Status:</strong> <span class="{% if booking.status == 'Confirmed' %}text-success{% else %}text-danger{% endif %}">{{ booking.status }}</span></p>
+                                            <p><strong>Total:</strong> ${{ booking.quantity * booking.price_at_booking }}</p>
+                                            {% if booking.status == 'Confirmed' %}
+                                                <form action="{{ url_for('bookings.cancel_booking', booking_id=booking.id) }}" method="POST" class="mt-2">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <input class="btn btn-danger btn-sm w-100" type="submit" value="Cancel Booking">
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                    
+                    <div class="panel-card p-4">
+                        <h3>Comments</h3>
+                        {% if event.comments %}
+                            {% for comment in event.comments %}
+                                <div class="border-bottom pb-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <p><strong>{{ comment.user.display_name }}</strong> ({{ comment.created_at.strftime('%d %b %Y') }})</p>
+                                        {% if current_user.is_authenticated and comment.user_id == current_user.id %}
+                                            <div class="d-flex gap-1">
+                                                <a href="{{ url_for('comments.update_comment', comment_id=comment.id) }}" class="btn btn-sm btn-ghost">Edit</a>
+                                                <form action="{{ url_for('comments.delete_comment', comment_id=comment.id) }}" method="POST" class="d-inline">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <input class="btn btn-sm btn-danger" type="submit" value="Delete">
+                                                </form>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <p>{{ comment.content }}</p>
+                                    <p>Rating: {{ comment.rating }}/5</p>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p>No comments yet. Be the first to share your thoughts!</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

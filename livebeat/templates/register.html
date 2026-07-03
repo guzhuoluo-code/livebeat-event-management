@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from 'bootstrap5/form.html' import render_field %}
+
+{% block content %}
+    <section class="page-head">
+        <div class="container">
+            <h1>Register</h1>
+            <p>Join LiveBeat and discover your next live music experience.</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="panel-card p-6">
+                        <form method="POST" action="">
+                            {{ form.hidden_tag() }}
+                            {{ render_field(form.first_name, class='form-control-lg') }}
+                            {{ render_field(form.surname, class='form-control-lg') }}
+                            {{ render_field(form.email, class='form-control-lg') }}
+                            {{ render_field(form.password, class='form-control-lg') }}
+                            {{ render_field(form.confirm_password, class='form-control-lg') }}
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ form.contact_number.label.text }} <span class="text-muted text-sm">(Optional)</span>
+                                </label>
+                                {{ form.contact_number(class="form-control form-control-lg", placeholder="Enter your contact number (optional)") }}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ form.street_address.label.text }} <span class="text-muted text-sm">(Optional)</span>
+                                </label>
+                                {{ form.street_address(class="form-control form-control-lg", placeholder="Enter your street address (optional)") }}
+                            </div>
+                            {{ render_field(form.submit, class='btn-live w-100') }}
+                        </form>
+                        <div class="border-top pt-4 mt-4">
+                            <small class="text-muted">
+                                Already Have An Account? <a class="ml-2" href="{{ url_for('auth.login') }}">Sign In</a>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

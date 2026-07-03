@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="content-section text-center">
+        <h1 class="display-4">500 - Internal Server Error</h1>
+        <p class="lead">Something went wrong on our end.</p>
+        <p>We are working to fix this issue. Please try again later or return to the <a href="{{ url_for('main.home') }}">homepage</a>.</p>
+    </div>
+{% endblock %}

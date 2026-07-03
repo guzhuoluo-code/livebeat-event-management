@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from 'bootstrap5/form.html' import render_field %}
+
+{% block content %}
+    <section class="page-head">
+        <div class="container">
+            <h1>Create Event</h1>
+            <p>Create or update a music event listing.</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="panel-card p-6">
+                        <form method="POST" action="">
+                            {{ form.hidden_tag() }}
+                            {{ render_field(form.title, class='form-control-lg') }}
+                            {{ render_field(form.artist, class='form-control-lg') }}
+                            {{ render_field(form.genre, class='form-control-lg') }}
+                            {{ render_field(form.price, class='form-control-lg') }}
+                            {{ render_field(form.venue, class='form-control-lg') }}
+                            {{ render_field(form.date, class='form-control-lg') }}
+                            {{ render_field(form.time, class='form-control-lg') }}
+                            {{ render_field(form.total_tickets, class='form-control-lg') }}
+                            {{ render_field(form.description, class='form-control-lg', rows=4) }}
+                            <div class="mb-3">
+                                {{ form.image_url.label(class="form-label") }}
+                                {{ form.image_url(class="form-control form-control-lg") }}
+                                <small class="text-muted">Enter image path (e.g., img/neon-echoes.png)</small>
+                            </div>
+                            {{ render_field(form.submit, class='btn-live w-100') }}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="hero">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <span class="kicker mb-3 d-block">Your Ultimate Music Experience</span>
+                    <h1>Find your next live<br>music night.</h1>
+                    <p class="mt-4">LiveBeat helps fans discover concerts, book tickets, and share comments, while organisers can promote their own music performances.</p>
+                    <div class="mt-6">
+                        <a href="{{ url_for('events.new_event') }}" class="btn btn-live">Create an Event</a>
+                        <a href="#events" class="btn btn-ghost ms-3">Browse Events</a>
+                    </div>
+                    <div class="mt-8 d-flex justify-content-center align-items-center gap-8">
+                        <div>
+                            <span class="d-block text-accent-2 font-bold text-3xl">{{ pop_count + rock_count + jazz_count + classical_count + electronic_count + hiphop_count }}</span>
+                            <span class="text-muted text-sm">Events</span>
+                        </div>
+                        <div class="w-px h-14 bg-line"></div>
+                        <div>
+                            <span class="d-block text-accent-2 font-bold text-3xl">50K+</span>
+                            <span class="text-muted text-sm">Fans</span>
+                        </div>
+                        <div class="w-px h-14 bg-line"></div>
+                        <div>
+                            <span class="d-block text-accent-2 font-bold text-3xl">4.9</span>
+                            <span class="text-muted text-sm">Rating</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="row justify-content-center mb-10">
+                <div class="col-md-8">
+                    <form method="GET" action="{{ url_for('main.home') }}" class="search-form">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="search" placeholder="Search events by title, artist, or venue..." value="{{ search_term or '' }}">
+                            <button class="btn btn-live" type="submit">Search</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="text-center mb-10">
+                <span class="kicker">Browse genres</span>
+                <h2 class="mt-2">Explore by music style</h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <a href="{{ url_for('main.home', genre='Pop') }}" class="genre-card d-block text-decoration-none">
+                        <h4>Pop</h4>
+                        <p>Mainstream live shows and arena tours.</p>
+                        <span class="count">{{ pop_count }} events</span>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{{ url_for('main.home', genre='Rock') }}" class="genre-card d-block text-decoration-none">
+                        <h4>Rock</h4>
+                        <p>Bands, guitars and late-night stages.</p>
+                        <span class="count">{{ rock_count }} events</span>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{{ url_for('main.home', genre='Jazz') }}" class="genre-card d-block text-decoration-none">
+                        <h4>Jazz</h4>
+                        <p>Club sessions and smooth improvisation.</p>
+                        <span class="count">{{ jazz_count }} events</span>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{{ url_for('main.home', genre='Classical') }}" class="genre-card d-block text-decoration-none">
+                        <h4>Classical</h4>
+                        <p>Orchestras, chamber music and recitals.</p>
+                        <span class="count">{{ classical_count }} events</span>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{{ url_for('main.home', genre='Electronic') }}" class="genre-card d-block text-decoration-none">
+                        <h4>Electronic</h4>
+                        <p>DJ sets, techno beats and dance parties.</p>
+                        <span class="count">{{ electronic_count }} events</span>
+                    </a>
+                </div>
+                <div class="col-md-3">
+                    <a href="{{ url_for('main.home', genre='Hip-Hop') }}" class="genre-card d-block text-decoration-none">
+                        <h4>Hip-Hop</h4>
+                        <p>Rap battles, urban beats and live MCs.</p>
+                        <span class="count">{{ hiphop_count }} events</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-pad" id="events">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-6">
+                <div>
+                    <span class="kicker">Upcoming performances</span>
+                    <h2 class="mt-2">Upcoming performances</h2>
+                </div>
+                {% if selected_genre %}
+                    <a href="{{ url_for('main.home') }}" class="btn btn-ghost">Show All</a>
+                {% endif %}
+            </div>
+
+            {% if events %}
+                <div class="row g-5">
+                    {% for event in events %}
+                        <div class="col-md-6 col-lg-3">
+                            <div class="event-card h-100">
+                                {% if event.image_url %}
+                                    <img src="{{ url_for('static', filename=event.image_url.replace('static/', '')) }}" class="card-img-top" alt="{{ event.title }}" loading="lazy">
+                                {% else %}
+                                    <div class="card-img-placeholder" style="height: 180px; background: linear-gradient(135deg, rgba(230,59,70,.15), rgba(240,180,41,.1)); display: flex; align-items: center; justify-content: center;">
+                                        <span class="text-muted text-lg font-bold">{{ event.genre[0] }}</span>
+                                    </div>
+                                {% endif %}
+                                <div class="card-body">
+                                    <span class="badge badge-status {% if event.status == 'Open' %}status-open{% elif event.status == 'Inactive' %}status-inactive{% elif event.status == 'Sold Out' %}status-sold{% elif event.status == 'Cancelled' %}status-cancelled{% endif %}">
+                                        {{ event.status }}
+                                    </span>
+                                    <h5 class="card-title mt-2">{{ event.title }}</h5>
+                                    <p class="card-text text-muted text-sm">{{ event.artist }} &middot; {{ event.genre }}</p>
+                                    <p class="card-text text-sm">{{ event.venue }} &middot; {{ event.date.strftime('%d %b') }}</p>
+                                    <p class="card-text font-bold">${{ event.price }}</p>
+                                    <a href="{{ url_for('events.event_detail', event_id=event.id) }}" class="btn btn-live w-100">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    {% if search_term %}
+                        <h3>No results found for "{{ search_term }}"</h3>
+                        <p class="text-muted">Try searching with different keywords.</p>
+                        <a href="{{ url_for('main.home') }}" class="btn btn-live mt-4">Clear Search</a>
+                    {% else %}
+                        <h3>No events available</h3>
+                        <p class="text-muted">Be the first to create a music event!</p>
+                        <a href="{{ url_for('events.new_event') }}" class="btn btn-live mt-4">Create Event</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

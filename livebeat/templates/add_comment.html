@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from 'bootstrap5/form.html' import render_field %}
+
+{% block content %}
+    <section class="page-head">
+        <div class="container">
+            <h1>{% if form.content.data %}Edit Comment{% else %}Add Comment{% endif %}</h1>
+            <p>{% if form.content.data %}Update your thoughts about{% else %}Share your thoughts about{% endif %} {{ event.title }}</p>
+        </div>
+    </section>
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="panel-card p-6">
+                        {% if event.image_url %}
+                            <img src="{{ url_for('static', filename=event.image_url.replace('static/', '')) }}" class="detail-img mb-4" alt="{{ event.title }}" loading="lazy">
+                        {% endif %}
+                        <h3>{{ event.title }}</h3>
+                        <p class="text-muted">{{ event.artist }}</p>
+                        
+                        <form method="POST" action="" class="mt-6">
+                            {{ form.hidden_tag() }}
+                            {{ render_field(form.content, class='form-control-lg', rows=4) }}
+                            {{ render_field(form.rating, class='form-control-lg') }}
+                            {{ render_field(form.submit, class='btn-live w-100') }}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
